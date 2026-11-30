@@ -25,21 +25,16 @@ def calculate_statistics(numbers):
     if not numbers:
         return None
 
-    # Basic statistics
     mean = statistics.mean(numbers)
     minimum = min(numbers)
     maximum = max(numbers)
 
-    # Population variance and standard deviation
     variance = statistics.pvariance(numbers)
     standard_deviation = statistics.pstdev(numbers)
 
-    # Sort the data
     sorted_numbers = sorted(numbers)
 
-    # Calculate quartiles
     median = statistics.median(sorted_numbers)
-
     middle = len(sorted_numbers) // 2
 
     if len(sorted_numbers) % 2 == 0:
@@ -49,7 +44,6 @@ def calculate_statistics(numbers):
         lower_half = sorted_numbers[:middle]
         upper_half = sorted_numbers[middle + 1:]
 
-    # A dataset needs at least two values for this quartile method
     if not lower_half or not upper_half:
         return {
             "mean": round(mean, 2),
@@ -69,14 +63,11 @@ def calculate_statistics(numbers):
     q1 = statistics.median(lower_half)
     q3 = statistics.median(upper_half)
 
-    # Interquartile range
     iqr = q3 - q1
 
-    # Outlier boundaries
     lower_boundary = q1 - (1.5 * iqr)
     upper_boundary = q3 + (1.5 * iqr)
 
-    # Identify potential outliers
     outliers = [
         number for number in sorted_numbers
         if number < lower_boundary or number > upper_boundary
@@ -144,7 +135,17 @@ def profile_csv(file_path):
         ]
 
         missing_count = total_rows - len(valid_values)
-        missing_by_column[column] = missing_count
+
+        # Data quality: missing values and completeness
+        missing_by_column[column] = {
+            "missing_count": missing_count,
+            "missing_percentage": round(
+                (missing_count / total_rows) * 100, 2
+            ) if total_rows > 0 else 0,
+            "completeness_percentage": round(
+                (len(valid_values) / total_rows) * 100, 2
+            ) if total_rows > 0 else 0
+        }
 
         numbers = [
             number for value in valid_values
@@ -200,7 +201,10 @@ def profile_csv(file_path):
     return {
         "total_rows": total_rows,
         "total_columns": total_columns,
-        "missing_values": sum(missing_by_column.values()),
+        "missing_values": sum(
+            details["missing_count"]
+            for details in missing_by_column.values()
+        ),
         "missing_by_column": missing_by_column,
         "duplicate_rows": duplicate_count,
         "column_profiles": column_profiles

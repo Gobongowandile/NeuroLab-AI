@@ -183,20 +183,32 @@ def profile_csv(file_path):
                 "unique_values": len(set(valid_values))
             }
 
-    # Detect duplicate rows
-    seen = set()
-    duplicate_count = 0
+    
+    # Detect duplicate rows and identify their locations
+    seen = {}
+    duplicate_records = []
 
-    for row in rows:
+    for row_number, row in enumerate(rows, start=1):
 
         row_signature = tuple(
             row[column] for column in columns
         )
 
         if row_signature in seen:
-            duplicate_count += 1
+            duplicate_records.append({
+                "original_row": seen[row_signature],
+                "duplicate_row": row_number,
+                "record": row
+            })
         else:
-            seen.add(row_signature)
+            seen[row_signature] = row_number
+
+    duplicate_count = len(duplicate_records)
+
+    duplicate_percentage = round(
+        (duplicate_count / total_rows) * 100, 2
+    ) if total_rows > 0 else 0
+
 
     return {
         "total_rows": total_rows,
@@ -207,5 +219,7 @@ def profile_csv(file_path):
         ),
         "missing_by_column": missing_by_column,
         "duplicate_rows": duplicate_count,
+"duplicate_percentage": duplicate_percentage,
+"duplicate_records": duplicate_records,
         "column_profiles": column_profiles
     }

@@ -19,6 +19,85 @@ def to_number(value):
         return None
 
 
+def calculate_statistics(numbers):
+    """Calculate advanced statistics for numerical data."""
+
+    if not numbers:
+        return None
+
+    # Basic statistics
+    mean = statistics.mean(numbers)
+    minimum = min(numbers)
+    maximum = max(numbers)
+
+    # Population variance and standard deviation
+    variance = statistics.pvariance(numbers)
+    standard_deviation = statistics.pstdev(numbers)
+
+    # Sort the data
+    sorted_numbers = sorted(numbers)
+
+    # Calculate quartiles
+    median = statistics.median(sorted_numbers)
+
+    middle = len(sorted_numbers) // 2
+
+    if len(sorted_numbers) % 2 == 0:
+        lower_half = sorted_numbers[:middle]
+        upper_half = sorted_numbers[middle:]
+    else:
+        lower_half = sorted_numbers[:middle]
+        upper_half = sorted_numbers[middle + 1:]
+
+    # A dataset needs at least two values for this quartile method
+    if not lower_half or not upper_half:
+        return {
+            "mean": round(mean, 2),
+            "variance": round(variance, 2),
+            "standard_deviation": round(standard_deviation, 2),
+            "median": round(median, 2),
+            "minimum": minimum,
+            "maximum": maximum,
+            "q1": None,
+            "q3": None,
+            "iqr": None,
+            "lower_boundary": None,
+            "upper_boundary": None,
+            "outliers": []
+        }
+
+    q1 = statistics.median(lower_half)
+    q3 = statistics.median(upper_half)
+
+    # Interquartile range
+    iqr = q3 - q1
+
+    # Outlier boundaries
+    lower_boundary = q1 - (1.5 * iqr)
+    upper_boundary = q3 + (1.5 * iqr)
+
+    # Identify potential outliers
+    outliers = [
+        number for number in sorted_numbers
+        if number < lower_boundary or number > upper_boundary
+    ]
+
+    return {
+        "mean": round(mean, 2),
+        "variance": round(variance, 2),
+        "standard_deviation": round(standard_deviation, 2),
+        "median": round(median, 2),
+        "minimum": minimum,
+        "maximum": maximum,
+        "q1": round(q1, 2),
+        "q3": round(q3, 2),
+        "iqr": round(iqr, 2),
+        "lower_boundary": round(lower_boundary, 2),
+        "upper_boundary": round(upper_boundary, 2),
+        "outliers": outliers
+    }
+
+
 def profile_csv(file_path):
     """Analyse a CSV dataset and generate a profiling report."""
 
@@ -43,7 +122,9 @@ def profile_csv(file_path):
                 continue
 
             if None in row:
-                raise ValueError("A row contains more values than the headers.")
+                raise ValueError(
+                    "A row contains more values than the headers."
+                )
 
             rows.append(row)
 
@@ -63,7 +144,6 @@ def profile_csv(file_path):
         ]
 
         missing_count = total_rows - len(valid_values)
-
         missing_by_column[column] = missing_count
 
         numbers = [
@@ -73,21 +153,36 @@ def profile_csv(file_path):
 
         if valid_values and len(numbers) == len(valid_values):
 
-            column_profiles[column] = {
-                "type": "numeric",
-                "mean": round(statistics.mean(numbers), 2),
-                "median": statistics.median(numbers),
-                "minimum": min(numbers),
-                "maximum": max(numbers)
-            }
+            if len(numbers) == 1:
+                column_profiles[column] = {
+                    "type": "numeric",
+                    "mean": round(numbers[0], 2),
+                    "variance": 0.0,
+                    "standard_deviation": 0.0,
+                    "median": numbers[0],
+                    "minimum": numbers[0],
+                    "maximum": numbers[0],
+                    "q1": None,
+                    "q3": None,
+                    "iqr": None,
+                    "lower_boundary": None,
+                    "upper_boundary": None,
+                    "outliers": []
+                }
+
+            else:
+                column_profiles[column] = {
+                    "type": "numeric",
+                    **calculate_statistics(numbers)
+                }
 
         else:
-
             column_profiles[column] = {
                 "type": "categorical",
                 "unique_values": len(set(valid_values))
             }
 
+    # Detect duplicate rows
     seen = set()
     duplicate_count = 0
 

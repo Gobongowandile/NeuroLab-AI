@@ -197,3 +197,49 @@ th {
         flex-wrap: wrap;
     }
 }
+
+/* Duplicate Record Analysis */
+
+.duplicate-section {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.duplicate-section > p {
+    color: #64748b;
+    margin-top: 8px;
+    margin-bottom: 20px;
+}
+
+.duplicate-section h3 {
+    margin-top: 20px;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.duplicate-section .stats {
+    margin-top: 20px;
+}
+
+#duplicateTable {
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+#duplicateTable table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#duplicateTable th {
+    background: #eff6ff;
+}
+
+#duplicateTable th,
+#duplicateTable td {
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+}

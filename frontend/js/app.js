@@ -3,6 +3,7 @@ const fileInput = document.getElementById("fileInput");
 const uploadButton = document.getElementById("uploadButton");
 // Advanced Data Visualization
 let marksChartInstance = null;
+let marksHistogramInstance = null;
 const API_BASE_URL =
     "https://bug-free-acorn-jr9ww59w7j92j7x4-8080.app.github.dev";
 
@@ -267,6 +268,107 @@ if (nameColumnIndex !== -1 && markColumnIndex !== -1) {
             }
         }
     });
+
+
+    // Generate Marks Distribution Histogram
+
+    if (marksHistogramInstance) {
+        marksHistogramInstance.destroy();
+    }
+
+    if (chartValues.length > 0) {
+
+        const minimumMark = Math.min(...chartValues);
+        const maximumMark = Math.max(...chartValues);
+
+        const firstInterval = Math.floor(minimumMark / 10) * 10;
+        const lastInterval = Math.floor(maximumMark / 10) * 10;
+
+        const histogramLabels = [];
+        const histogramFrequencies = [];
+
+        for (
+            let interval = firstInterval;
+            interval <= lastInterval;
+            interval += 10
+        ) {
+
+            const upperLimit = interval + 9;
+
+            const frequency = chartValues.filter(mark =>
+                mark >= interval &&
+                mark <= upperLimit
+            ).length;
+
+            histogramLabels.push(
+                `${interval}-${upperLimit}`
+            );
+
+            histogramFrequencies.push(frequency);
+        }
+
+        const histogramContext =
+            document.getElementById("marksHistogram").getContext("2d");
+
+        marksHistogramInstance = new Chart(histogramContext, {
+
+            type: "bar",
+
+            data: {
+                labels: histogramLabels,
+
+                datasets: [{
+                    label: "Number of Students",
+
+                    data: histogramFrequencies,
+
+                    backgroundColor: "rgba(16, 185, 129, 0.75)",
+
+                    borderColor: "#059669",
+
+                    borderWidth: 1,
+
+                    categoryPercentage: 1.0,
+
+                    barPercentage: 1.0
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            stepSize: 1
+                        },
+
+                        title: {
+                            display: true,
+                            text: "Frequency"
+                        }
+                    },
+
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Mark Intervals"
+                        }
+                    }
+                },
+
+                plugins: {
+                    title: {
+                        display: true,
+                        text: "Distribution of Student Marks"
+                    }
+                }
+            }
+        });
+    }
+
 
 } else {
 

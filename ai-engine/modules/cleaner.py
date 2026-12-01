@@ -249,5 +249,71 @@ def standardise_data(file_path, output_path):
     }
 
 
+def generate_cleaning_summary(original_file, cleaned_file):
+    """
+    Compare the original and cleaned datasets.
+    """
+
+    def analyse_dataset(file_path):
+
+        with open(file_path, "r", encoding="utf-8-sig", newline="") as file:
+
+            reader = csv.DictReader(file)
+
+            headers = reader.fieldnames
+
+            if not headers:
+                raise ValueError("The CSV file has no headers.")
+
+            rows = list(reader)
+
+        # Count missing values
+        missing_count = 0
+
+        for row in rows:
+            for header in headers:
+                if is_missing(row.get(header)):
+                    missing_count += 1
+
+        # Count duplicate records
+        seen_records = set()
+        duplicate_count = 0
+
+        for row in rows:
+
+            signature = tuple(row.get(header) for header in headers)
+
+            if signature in seen_records:
+                duplicate_count += 1
+            else:
+                seen_records.add(signature)
+
+        return {
+            "total_records": len(rows),
+            "total_columns": len(headers),
+            "missing_values": missing_count,
+            "duplicate_records": duplicate_count
+        }
+
+    original = analyse_dataset(original_file)
+    cleaned = analyse_dataset(cleaned_file)
+
+    return {
+        "original_dataset": original,
+        "cleaned_dataset": cleaned,
+        "records_removed": (
+            original["total_records"] - cleaned["total_records"]
+        ),
+        "missing_values_removed": (
+            original["missing_values"] - cleaned["missing_values"]
+        ),
+        "duplicates_removed": (
+            original["duplicate_records"] - cleaned["duplicate_records"]
+        ),
+        "message": "Cleaning summary generated successfully."
+    }
+
+
+
 
 

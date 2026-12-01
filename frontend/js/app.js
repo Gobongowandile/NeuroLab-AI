@@ -123,6 +123,59 @@ uploadButton.addEventListener("click", function () {
             ? (duplicateCount / dataRows.length) * 100
             : 0;
 
+// Data Quality Summary
+
+const totalCells = dataRows.length * headers.length;
+
+const missingValues = ["", "na", "n/a", "null", "none"];
+
+let missingCount = 0;
+
+dataRows.forEach(row => {
+
+    headers.forEach((header, index) => {
+
+        const value = (row[index] ?? "").trim().toLowerCase();
+
+        if (missingValues.includes(value)) {
+            missingCount++;
+        }
+
+    });
+
+});
+
+const completeCells = totalCells - missingCount;
+
+const completenessPercentage = totalCells > 0
+    ? (completeCells / totalCells) * 100
+    : 0;
+
+// Display Data Quality Summary
+
+document.getElementById("qualityTotalRecords").textContent =
+    dataRows.length;
+
+document.getElementById("qualityTotalColumns").textContent =
+    headers.length;
+
+document.getElementById("qualityMissingValues").textContent =
+    missingCount;
+
+document.getElementById("qualityDuplicateRecords").textContent =
+    duplicateCount;
+
+document.getElementById("qualityCompleteness").textContent =
+    completenessPercentage.toFixed(2) + "%";
+
+document.getElementById("qualityProgress").style.width =
+    completenessPercentage + "%";
+
+// Show Data Quality Summary
+
+document.getElementById("qualitySection").hidden = false;
+
+
         document.getElementById("duplicateCount").textContent =
             duplicateCount;
 

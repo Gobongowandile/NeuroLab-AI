@@ -76,6 +76,53 @@
             </div>
         </section>
 
+<!-- Data Quality Summary -->
+
+<section class="quality-section" id="qualitySection" hidden>
+
+    <h2>Data Quality Summary</h2>
+
+    <p>Overview of the overall quality of your dataset.</p>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Records</p>
+            <h2 id="qualityTotalRecords">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Columns</p>
+            <h2 id="qualityTotalColumns">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Missing Values</p>
+            <h2 id="qualityMissingValues">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Duplicate Records</p>
+            <h2 id="qualityDuplicateRecords">0</h2>
+        </div>
+
+    </div>
+
+    <h3>Data Completeness</h3>
+
+    <div class="quality-progress-container">
+
+        <div class="quality-progress-bar">
+            <div id="qualityProgress" class="quality-progress"></div>
+        </div>
+
+        <h2 id="qualityCompleteness">0%</h2>
+
+    </div>
+
+</section>
+
+
 <section class="duplicate-section" id="duplicateSection" hidden>
 
     <h2>Duplicate Record Analysis</h2>

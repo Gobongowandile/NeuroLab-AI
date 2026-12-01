@@ -243,3 +243,55 @@ th {
     border: 1px solid #e2e8f0;
     text-align: left;
 }
+
+/* Data Quality Summary */
+
+.quality-section {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.quality-section > p {
+    color: #64748b;
+    margin-top: 8px;
+    margin-bottom: 20px;
+}
+
+.quality-section h3 {
+    margin-top: 20px;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.quality-section .stats {
+    margin-top: 20px;
+}
+
+.quality-progress-container {
+    margin-top: 15px;
+}
+
+.quality-progress-bar {
+    width: 100%;
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.quality-progress {
+    width: 0%;
+    height: 100%;
+    background: #16a34a;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+#qualityCompleteness {
+    color: #16a34a;
+    font-size: 24px;
+}
+

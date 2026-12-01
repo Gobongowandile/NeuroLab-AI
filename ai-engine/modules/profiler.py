@@ -208,15 +208,38 @@ def profile_csv(file_path):
     duplicate_percentage = round(
         (duplicate_count / total_rows) * 100, 2
     ) if total_rows > 0 else 0
+        # Generate overall Data Quality Summary
+
+    total_cells = total_rows * total_columns
+
+    missing_total = sum(
+        details["missing_count"]
+        for details in missing_by_column.values()
+    )
+
+    complete_cells = total_cells - missing_total
+
+    completeness_percentage = round(
+        (complete_cells / total_cells) * 100, 2
+    ) if total_cells > 0 else 0
+
+    data_quality_summary = {
+        "total_records": total_rows,
+        "total_columns": total_columns,
+        "total_cells": total_cells,
+        "complete_cells": complete_cells,
+        "missing_values": missing_total,
+        "completeness_percentage": completeness_percentage,
+        "duplicate_rows": duplicate_count,
+        "duplicate_percentage": duplicate_percentage
+    }
 
 
     return {
         "total_rows": total_rows,
         "total_columns": total_columns,
-        "missing_values": sum(
-            details["missing_count"]
-            for details in missing_by_column.values()
-        ),
+        "missing_values": missing_total,
+"data_quality_summary": data_quality_summary,
         "missing_by_column": missing_by_column,
         "duplicate_rows": duplicate_count,
 "duplicate_percentage": duplicate_percentage,

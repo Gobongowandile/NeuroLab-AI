@@ -1,6 +1,8 @@
 
 const fileInput = document.getElementById("fileInput");
 const uploadButton = document.getElementById("uploadButton");
+// Advanced Data Visualization
+let marksChartInstance = null;
 const API_BASE_URL =
     "https://bug-free-acorn-jr9ww59w7j92j7x4-8080.app.github.dev";
 
@@ -168,6 +170,113 @@ document.getElementById("downloadCleanedButton").disabled = true;
 
             document.getElementById("qualitySection").hidden = false;
             document.getElementById("cleaningSection").hidden = false;
+
+
+// Display Marks Distribution Chart
+
+document.getElementById("visualizationSection").hidden = false;
+
+const nameColumnIndex = headers.findIndex(
+    header => header.trim().toLowerCase() === "name"
+);
+
+const markColumnIndex = headers.findIndex(
+    header => header.trim().toLowerCase() === "mark"
+);
+
+if (nameColumnIndex !== -1 && markColumnIndex !== -1) {
+
+    const chartLabels = [];
+    const chartValues = [];
+
+    dataRows.forEach(row => {
+
+        const studentName = row[nameColumnIndex]?.trim();
+        const markValue = row[markColumnIndex]?.trim();
+
+        if (
+            studentName &&
+            markValue !== "" &&
+            Number.isFinite(Number(markValue))
+        ) {
+            chartLabels.push(studentName);
+            chartValues.push(Number(markValue));
+        }
+    });
+
+    // Remove the previous chart before creating another.
+    if (marksChartInstance) {
+        marksChartInstance.destroy();
+    }
+
+    const chartContext =
+        document.getElementById("marksChart").getContext("2d");
+
+    marksChartInstance = new Chart(chartContext, {
+
+        type: "bar",
+
+        data: {
+            labels: chartLabels,
+
+            datasets: [{
+                label: "Student Marks",
+
+                data: chartValues,
+
+                backgroundColor: "rgba(59, 130, 246, 0.75)",
+
+                borderColor: "#2563eb",
+
+                borderWidth: 1,
+
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    title: {
+                        display: true,
+                        text: "Marks (%)"
+                    }
+                },
+
+                x: {
+                    title: {
+                        display: true,
+                        text: "Students"
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                title: {
+                    display: true,
+                    text: "Student Marks Distribution"
+                }
+            }
+        }
+    });
+
+} else {
+
+    document.getElementById("visualizationSection").hidden = true;
+
+    console.log(
+        "Marks chart requires columns named Name and Mark."
+    );
+}
+
 
             // Update Duplicate Record Analysis.
 

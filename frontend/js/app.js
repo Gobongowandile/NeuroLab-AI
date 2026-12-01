@@ -1,7 +1,11 @@
 
 const fileInput = document.getElementById("fileInput");
 const uploadButton = document.getElementById("uploadButton");
+const API_BASE_URL =
+    "https://bug-free-acorn-jr9ww59w7j92j7x4-8080.app.github.dev";
 
+let selectedDatasetFile = null;
+let cleanedCSVData = null;
 // Read a CSV line, including values containing quoted commas.
 function parseCSVLine(line) {
     const values = [];
@@ -44,6 +48,13 @@ function escapeHTML(value) {
 uploadButton.addEventListener("click", function () {
 
     const file = fileInput.files[0];
+
+    selectedDatasetFile = file;
+cleanedCSVData = null;
+
+document.getElementById("cleaningSection").hidden = true;
+
+document.getElementById("downloadCleanedButton").disabled = true;
 
     if (!file) {
         document.getElementById("message").textContent =
@@ -156,6 +167,7 @@ uploadButton.addEventListener("click", function () {
                 quality.completeness_percentage + "%";
 
             document.getElementById("qualitySection").hidden = false;
+            document.getElementById("cleaningSection").hidden = false;
 
             // Update Duplicate Record Analysis.
 
@@ -229,6 +241,164 @@ uploadButton.addEventListener("click", function () {
 
             console.error("NeuroLab-AI API error:", error);
         });
+
+// Interactive Dataset Cleaning
+
+const cleanDatasetButton =
+    document.getElementById("cleanDatasetButton");
+
+const downloadCleanedButton =
+    document.getElementById("downloadCleanedButton");
+
+
+cleanDatasetButton.addEventListener("click", async function () {
+
+    if (!selectedDatasetFile) {
+        document.getElementById("cleaningMessage").textContent =
+            "Please upload a dataset first.";
+        return;
+    }
+
+    const replaceMissing =
+        document.getElementById("replaceMissing").checked;
+
+    const removeMissing =
+        document.getElementById("removeMissing").checked;
+
+    const removeDuplicates =
+        document.getElementById("removeDuplicates").checked;
+
+    const standardise =
+        document.getElementById("standardiseData").checked;
+
+    if (replaceMissing && removeMissing) {
+        document.getElementById("cleaningMessage").textContent =
+            "Choose either Replace Missing Values or Remove Missing Rows.";
+        return;
+    }
+
+    if (!replaceMissing && !removeMissing &&
+        !removeDuplicates && !standardise) {
+
+        document.getElementById("cleaningMessage").textContent =
+            "Please select at least one cleaning operation.";
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", selectedDatasetFile);
+    formData.append("replaceMissing", replaceMissing);
+    formData.append("removeMissing", removeMissing);
+    formData.append("removeDuplicates", removeDuplicates);
+    formData.append("standardise", standardise);
+
+    cleanDatasetButton.disabled = true;
+
+    document.getElementById("cleaningMessage").textContent =
+        "Cleaning your dataset. Please wait...";
+
+    downloadCleanedButton.disabled = true;
+    cleanedCSVData = null;
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/python/clean`,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.error || "Dataset cleaning failed."
+            );
+        }
+
+        cleanedCSVData = result.cleaned_csv;
+
+        const summary = result.cleaning_summary;
+
+        document.getElementById("cleaningSummary").innerHTML = `
+            <h3>Cleaning Results</h3>
+
+            <p>Original Records:
+                ${summary.original_dataset.total_records}
+            </p>
+
+            <p>Cleaned Records:
+                ${summary.cleaned_dataset.total_records}
+            </p>
+
+            <p>Records Removed:
+                ${summary.records_removed}
+            </p>
+
+            <p>Missing Values Remaining:
+                ${summary.cleaned_dataset.missing_values}
+            </p>
+
+            <p>Duplicate Records Remaining:
+                ${summary.cleaned_dataset.duplicate_records}
+            </p>
+
+            <p>Operations Applied:
+                ${result.operations_applied.join(", ")}
+            </p>
+        `;
+
+        document.getElementById("cleaningMessage").textContent =
+            "Dataset cleaned successfully!";
+
+        downloadCleanedButton.disabled = false;
+
+    } catch (error) {
+
+        document.getElementById("cleaningMessage").textContent =
+            "Cleaning failed: " + error.message;
+
+        console.error("Cleaning API error:", error);
+
+    } finally {
+
+        cleanDatasetButton.disabled = false;
+    }
+});
+
+
+// Download Cleaned Dataset
+
+downloadCleanedButton.addEventListener("click", function () {
+
+    if (!cleanedCSVData) {
+        return;
+    }
+
+    const blob = new Blob(
+        [cleanedCSVData],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const downloadURL = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = downloadURL;
+    link.download = "neurolab_cleaned_dataset.csv";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    URL.revokeObjectURL(downloadURL);
+});
+
             };
     reader.onerror = function () {
         document.getElementById("message").textContent =

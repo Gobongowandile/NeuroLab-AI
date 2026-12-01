@@ -37,4 +37,36 @@ public class PythonController {
 
         return pythonService.uploadAndProfile(file);
     }
+
+    // Interactive dataset cleaning endpoint.
+    @PostMapping(
+        value = "/clean",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public String cleanDataset(
+
+            @RequestParam("file") MultipartFile file,
+
+            @RequestParam(defaultValue = "false")
+            boolean replaceMissing,
+
+            @RequestParam(defaultValue = "false")
+            boolean removeMissing,
+
+            @RequestParam(defaultValue = "false")
+            boolean removeDuplicates,
+
+            @RequestParam(defaultValue = "false")
+            boolean standardise
+
+    ) throws IOException {
+
+        return pythonService.cleanDataset(
+                file,
+                replaceMissing,
+                removeMissing,
+                removeDuplicates,
+                standardise
+        );
+    }
 }

@@ -63,4 +63,39 @@ public class PythonService {
                 .retrieve()
                 .body(String.class);
     }
+
+    // Send dataset and cleaning options to Python.
+    public String cleanDataset(
+            MultipartFile file,
+            boolean replaceMissing,
+            boolean removeMissing,
+            boolean removeDuplicates,
+            boolean standardise
+    ) throws IOException {
+
+        ByteArrayResource fileResource =
+                new ByteArrayResource(file.getBytes()) {
+
+                    @Override
+                    public String getFilename() {
+                        return file.getOriginalFilename();
+                    }
+                };
+
+        MultiValueMap<String, Object> body =
+                new LinkedMultiValueMap<>();
+
+        body.add("file", fileResource);
+        body.add("replace_missing", String.valueOf(replaceMissing));
+        body.add("remove_missing", String.valueOf(removeMissing));
+        body.add("remove_duplicates", String.valueOf(removeDuplicates));
+        body.add("standardise", String.valueOf(standardise));
+
+        return restClient.post()
+                .uri("/api/clean")
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(body)
+                .retrieve()
+                .body(String.class);
+    }
 }

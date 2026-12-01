@@ -152,6 +152,55 @@
 </section>
 
 
+<!-- Interactive Data Cleaning -->
+
+<section class="cleaning-section" id="cleaningSection" hidden>
+
+    <h2>Interactive Data Cleaning</h2>
+
+    <p>Select the cleaning operations you want to apply to your dataset.</p>
+
+    <div class="cleaning-options">
+
+        <label>
+            <input type="checkbox" id="replaceMissing">
+            Replace Missing Values
+        </label>
+
+        <label>
+            <input type="checkbox" id="removeMissing">
+            Remove Rows with Missing Values
+        </label>
+
+        <label>
+            <input type="checkbox" id="removeDuplicates">
+            Remove Duplicate Records
+        </label>
+
+        <label>
+            <input type="checkbox" id="standardiseData">
+            Standardise Dataset Values
+        </label>
+
+    </div>
+
+    <button id="cleanDatasetButton">
+        Clean Dataset
+    </button>
+
+    <p id="cleaningMessage">
+        Select cleaning operations to begin.
+    </p>
+
+    <div id="cleaningSummary"></div>
+
+    <button id="downloadCleanedButton" disabled>
+        Download Cleaned Dataset
+    </button>
+
+</section>
+
+
     </main>
 
     <script src="js/app.js"></script>

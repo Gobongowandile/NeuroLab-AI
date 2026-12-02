@@ -4,6 +4,7 @@ const uploadButton = document.getElementById("uploadButton");
 // Advanced Data Visualization
 let marksChartInstance = null;
 let marksHistogramInstance = null;
+let categoryChartInstance = null;
 const API_BASE_URL =
     "https://bug-free-acorn-jr9ww59w7j92j7x4-8080.app.github.dev";
 
@@ -378,6 +379,96 @@ if (nameColumnIndex !== -1 && markColumnIndex !== -1) {
         "Marks chart requires columns named Name and Mark."
     );
 }
+
+
+// Categorical Data Distribution
+
+const categoricalColumns = Object.entries(report.column_profiles)
+    .filter(([columnName, profile]) =>
+        profile.type === "categorical"
+    )
+    .sort((a, b) =>
+        a[1].unique_values - b[1].unique_values
+    );
+
+const categoryCanvas =
+    document.getElementById("categoryChart");
+
+if (categoryChartInstance) {
+    categoryChartInstance.destroy();
+}
+
+if (categoricalColumns.length > 0) {
+
+    // Select the categorical column with the fewest unique values.
+    const selectedColumn = categoricalColumns[0][0];
+
+    const categoryCounts = {};
+
+    dataRows.forEach(row => {
+
+        const value = row[headers.indexOf(selectedColumn)]?.trim();
+
+        if (value) {
+            categoryCounts[value] =
+                (categoryCounts[value] || 0) + 1;
+        }
+    });
+
+    const categoryLabels = Object.keys(categoryCounts);
+
+    const categoryValues = Object.values(categoryCounts);
+
+    categoryChartInstance = new Chart(
+        categoryCanvas.getContext("2d"),
+        {
+            type: "doughnut",
+
+            data: {
+                labels: categoryLabels,
+
+                datasets: [{
+                    label: "Records",
+
+                    data: categoryValues,
+
+                    backgroundColor: [
+                        "#2563eb",
+                        "#10b981",
+                        "#f59e0b",
+                        "#8b5cf6",
+                        "#ec4899",
+                        "#06b6d4"
+                    ],
+
+                    borderWidth: 2,
+
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                plugins: {
+                    title: {
+                        display: true,
+                        text: selectedColumn + " Distribution"
+                    },
+
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        }
+    );
+
+} else {
+
+    categoryCanvas.parentElement.hidden = true;
+}
+
 
 
             // Update Duplicate Record Analysis.
